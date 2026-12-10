@@ -180,3 +180,18 @@ body:has(.shop-main) :is(.shop-button:not(.shop-button--plain), .header__signup)
 .shop-main .shop-quick-trigger:is(:hover, :active, :focus-visible) { background: #c61121; color: #fff; }
 .shop-main .shop-quantity button:is(:hover, :active, :focus-visible) { background: transparent; color: #fff; }
 .shop-main .shop-photo-thumbs button:is(:hover, :active, :focus-visible) { background: #ececec; }
+
+/* Catalog disclosure and asynchronous filtering. */
+.shop-main .shop-filter summary { display:flex; align-items:center; justify-content:space-between; gap:12px; list-style:none; margin:0; -webkit-tap-highlight-color:transparent; }
+.shop-main .shop-filter summary::-webkit-details-marker { display:none; }
+.shop-main .shop-filter summary::marker { content:""; }
+.shop-main .shop-filter summary::after { content:""; display:block; flex:0 0 8px; width:8px; height:8px; margin-inline-end:3px; border-right:1.7px solid currentColor; border-bottom:1.7px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform 220ms cubic-bezier(.22,.61,.36,1); }
+.shop-main .shop-filter details[open]:not([data-filter-enhanced]) summary::after { transform:translateY(2px) rotate(225deg); }
+.shop-main .shop-filter details.is-expanded summary::after { transform:translateY(2px) rotate(225deg); }
+.shop-main .shop-filter__body { padding-top:18px; }
+.shop-main .shop-filter__reset[hidden], .shop-main [data-shop-filter-status][hidden] { display:none; }
+.shop-main [data-shop-results] { min-width:0; }
+.shop-main [data-shop-filter-status] { margin-bottom:12px; font-size:13px; color:#f24a56; }
+.shop-main .shop-filter-retry { border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; text-decoration:underline; }
+@media(max-width:767px) { .shop-main .shop-filter__body { padding-top:12px; } }
+@media(prefers-reduced-motion:reduce) { .shop-main .shop-filter summary::after { transition:none; } }

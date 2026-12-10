@@ -174,17 +174,107 @@ document.addEventListener('keydown',event=>{
 syncBuyControls();
 
 const catalogForm = document.querySelector('#shop-catalog-form');
-const filterDetails = document.querySelector('.shop-filter details');
-const compactFilters = matchMedia('(max-width: 767px)');
-if (filterDetails) {
- const syncFilters = () => {filterDetails.open = !compactFilters.matches || !!document.querySelector('.shop-filter__reset');};
+if (catalogForm) {
+ const layout = document.querySelector('.shop-catalog__layout');
+ const details = layout.querySelector('details');
+ const summary = details.querySelector('summary');
+ const body = details.querySelector('.shop-filter__body');
+ const results = layout.querySelector('[data-shop-results]');
+ const status = layout.querySelector('[data-shop-filter-status]');
+ const reset = details.querySelector('.shop-filter__reset');
+ const count = document.querySelector('[data-shop-result-count]');
+ const chip = layout.querySelector('.shop-category-chip');
+ const compact = matchMedia('(max-width: 767px)');
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ const easing = 'cubic-bezier(.22,.61,.36,1)';
+ let foldAnimation, resultAnimation, request, desiredOpen;
+ details.dataset.filterEnhanced="";
+ function setFilterOpen(open, animate=true) {
+  const start = details.getBoundingClientRect().height;
+  foldAnimation?.cancel();
+  foldAnimation = null;
+  details.style.overflow='';
+  desiredOpen = open;
+  details.classList.toggle('is-expanded',open);
+  if (!animate || reduced.matches || !details.animate) {details.open=open;body.inert=!open;return;}
+  details.open=true;
+  body.inert=!open;
+  const end = open ? details.getBoundingClientRect().height : summary.getBoundingClientRect().height;
+  details.style.overflow='hidden';
+  const animation = details.animate([{height:start+'px'},{height:end+'px'}],{duration:230,easing});
+  foldAnimation=animation;
+  animation.onfinish=()=>{if(foldAnimation!==animation)return;details.open=open;details.style.overflow='';foldAnimation=null;};
+  animation.oncancel=()=>{if(foldAnimation===animation)details.style.overflow='';};
+ }
+ const syncFilters = () => setFilterOpen(!compact.matches || !reset.hidden,false);
  syncFilters();
- compactFilters.addEventListener('change', syncFilters);
+ compact.addEventListener('change',syncFilters);
+ summary.addEventListener('click',event=>{event.preventDefault();setFilterOpen(!desiredOpen);});
+ // Retain the document, header, filter controls and scroll position. The server remains the source of filtered cards.
+ function formUrl(){
+  const url=new URL(catalogForm.action,location.href);
+  for(const [name,value] of new FormData(catalogForm))if(value!=='')url.searchParams.set(name,value);
+  return url;
+ }
+ function syncFields(incoming){
+  for(const field of catalogForm.elements){
+   if(!field.name)continue;
+   const source=[...incoming.elements].find(el=>el.name===field.name&&(field.type!=='radio'||el.value===field.value));
+   if(field.type==='radio')field.checked=!!source?.checked;
+   else if(source)field.value=source.value;
+  }
+ }
+ async function updateCatalog(url,{push=true,sync=false}={}){
+  request?.abort();
+  const controller=new AbortController();request=controller;
+  results.setAttribute('aria-busy','true');status.hidden=true;
+  try {
+   const response=await fetch(url,{signal:controller.signal,cache:'no-store',headers:{Accept:'text/html'}});
+   if(!response.ok)throw Error('Catalog request failed');
+   const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+   const next=doc.querySelector('[data-shop-results]');
+   const nextForm=doc.querySelector('#shop-catalog-form');
+   const nextCount=doc.querySelector('[data-shop-result-count]');
+   const nextChip=doc.querySelector('.shop-category-chip');
+   const nextReset=doc.querySelector('.shop-filter__reset');
+   if(!next||!nextForm||!nextCount||!nextChip||!nextReset)throw Error('Invalid catalog response');
+   if(request!==controller)return;
+   const oldHeight=results.getBoundingClientRect().height;
+   resultAnimation?.cancel();
+   const focused=document.activeElement;
+   const focusWasInResults=results.contains(focused);
+   results.replaceChildren(...next.childNodes);
+   if(focusWasInResults) {count.tabIndex=-1;count.focus({preventScroll:true});}
+   count.textContent=nextCount.textContent;chip.textContent=nextChip.textContent;
+   if(sync)syncFields(nextForm);
+   if(reset===focused&&nextReset.hidden)summary.focus({preventScroll:true});
+   reset.hidden=nextReset.hidden;
+   syncBuyControls();
+   if(!reduced.matches&&results.animate){
+    const height=results.getBoundingClientRect().height;
+    resultAnimation=results.animate([{height:oldHeight+'px',opacity:.82,overflow:'clip'},{height:height+'px',opacity:1,overflow:'clip'}],{duration:220,easing});
+   }
+   if(push&&url.href!==location.href)history.pushState(null,'',url);
+  } catch(error) {
+   if(error.name==='AbortError'||request!==controller)return;
+   status.textContent='Не удалось обновить каталог. Попробуйте ещё раз.';
+   status.hidden=false;
+   const retry=document.createElement('button');retry.type='button';retry.className='shop-filter-retry';retry.textContent='Повторить';
+   retry.addEventListener('click',()=>updateCatalog(url,{push,sync}));status.append(' ',retry);
+  } finally {
+   if(request===controller){request=null;results.setAttribute('aria-busy','false');}
+  }
+ }
+ catalogForm.addEventListener('submit',event=>{event.preventDefault();updateCatalog(formUrl());});
+ layout.addEventListener('change',event=>{
+  if(event.target.form===catalogForm&&event.target.matches('[name="category"],[name="sort"]'))catalogForm.requestSubmit();
+ });
+ reset.addEventListener('click',event=>{
+  if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();updateCatalog(new URL(reset.href),{sync:true});
+ });
+ window.addEventListener('popstate',()=>{if(location.pathname==='/shop')updateCatalog(new URL(location.href),{push:false,sync:true});});
 }
-// Category and sort controls are associated to the form but live in the catalog layout.
-document.querySelector('.shop-catalog__layout')?.addEventListener('change',event=>{
- if(event.target.form===catalogForm && event.target.matches('[name="category"],[name="sort"]'))catalogForm.requestSubmit();
-});
 let refreshCart = ()=>{};
 if (cartPage) {
  const lineBox = cartPage.querySelector('[data-cart-lines]');

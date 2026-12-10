@@ -465,7 +465,7 @@
   transition: color v.$duration-fast v.$ease-smooth;
 
   &:is(:hover, :focus-visible, :active) {
-    color: #f04b5b;
+    color: #c61121;
   }
 }
 .home-rule {
@@ -551,7 +551,7 @@
   font-size: clamp(30px, 3.6vw, 62px);
 }
 .home-roster__intro .home-link {
-  color: #f04b5b;
+  color: #c61121;
 
   &:is(:hover, :focus-visible, :active) {
     color: v.$color-white;
@@ -1217,3 +1217,152 @@
 }
 
 @include ui.interactions("body:not(.admin)", v.$color-red);
+
+/* Directed text depth, matching the Federation hero. */
+body:not(.admin) main :is(h1,h2,h3,h4,.hero__title,.hero__title-line,.home-title) {
+ text-shadow: 1px 2px 1px rgba(13,21,34,.30), 3px 6px 5px rgba(13,21,34,.23), 6px 12px 15px rgba(13,21,34,.15);
+}
+body:not(.admin) main :is(.hero__title-accent,.hero__title-red) {
+ text-shadow: 1px 2px 1px rgba(47,21,24,.30), 3px 6px 5px rgba(31,24,27,.23), 6px 12px 15px rgba(13,21,34,.15);
+}
+body:not(.admin) main :is(strong,.hero__subtitle,.hero__title-small,.shop-product__price,.shop-card__price) {
+ text-shadow: 1px 2px 1px rgba(13,21,34,.26), 2px 4px 5px rgba(13,21,34,.20), 4px 8px 12px rgba(13,21,34,.12);
+}
+@media(max-width:767px) {
+ body:not(.admin) main :is(h1,h2,h3,h4,.hero__title,.hero__title-line,.home-title) {text-shadow:1px 1px 1px rgba(13,21,34,.25),2px 3px 3px rgba(13,21,34,.20),3px 6px 8px rgba(13,21,34,.13);}
+ body:not(.admin) main :is(.hero__title-accent,.hero__title-red) {text-shadow:1px 1px 1px rgba(47,21,24,.25),2px 3px 3px rgba(31,24,27,.20),3px 6px 8px rgba(13,21,34,.13);}
+ body:not(.admin) main :is(strong,.hero__subtitle,.hero__title-small,.shop-product__price,.shop-card__price) {text-shadow:1px 1px 1px rgba(13,21,34,.21),2px 3px 4px rgba(13,21,34,.15);}
+}
+
+/* Hero: dimensional typography, preserving the original layout. */
+body:not(.admin) main .hero__title .hero__title-line {
+  color: #fff;
+  text-shadow: 0 1px 0 #d9d9d9, 1px 2px 0 #b8b8b8, 1px 3px 0 #969696, 2px 4px 0 #707070, 2px 5px 0 #494949, 3px 6px 0 #282828, 4px 8px 5px rgba(0,0,0,.8), 6px 12px 18px rgba(0,0,0,.65);
+}
+body:not(.admin) main .hero__title .hero__title-accent {
+  text-shadow: 0 1px 0 #d8d8d8, 1px 2px 0 #a9a9a9, 1px 3px 0 #75252b, 2px 4px 4px rgba(45,0,0,.75);
+}
+body:not(.admin) main .hero__title .hero__title-accent::before {
+  box-shadow: 0 2px 0 #a30c1b, 0 4px 0 #780912, 0 6px 0 #4e080e, 3px 10px 12px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.16);
+}
+body:not(.admin) main .hero__description {
+  text-shadow: 0 1px 2px #000, 1px 3px 6px rgba(0,0,0,.85);
+}
+@media (max-width: 767px) {
+  body:not(.admin) main .hero__title .hero__title-line {
+    text-shadow: 0 1px 0 #ccc, 1px 2px 0 #999, 1px 3px 0 #555, 2px 4px 0 #282828, 3px 6px 8px rgba(0,0,0,.8);
+  }
+  body:not(.admin) main .hero__title .hero__title-accent::before {
+    box-shadow: 0 2px 0 #a30c1b, 0 4px 0 #680912, 2px 6px 9px rgba(0,0,0,.65);
+  }
+}
+
+/* Public controls: dimensional surfaces, without changing layout or shape. */
+body:not(.admin) :is(button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"], .btn, .header__signup, .hero__action, .home-button, .events-button, .club-actions__link, .stage-button, .history-button, .error-button, .site-call, .shop-button, .shop-quick-trigger, .header__cart):not(:where(:disabled,[aria-disabled="true"],.profile-gallery__item,.history-photo,[data-athlete-photo])) {
+  --depth-rest: drop-shadow(0 2px 0 #292929) drop-shadow(0 2px 0 #151515) drop-shadow(0 5px 5px rgba(0,0,0,.45));
+  --depth-hover: drop-shadow(0 3px 0 #292929) drop-shadow(0 3px 0 #151515) drop-shadow(0 7px 6px rgba(0,0,0,.5));
+  --depth-active: drop-shadow(0 1px 0 #292929) drop-shadow(0 2px 2px rgba(0,0,0,.4));
+  filter: var(--depth-rest);
+  text-shadow: 0 1px 1px rgba(0,0,0,.55);
+  transition: filter 180ms ease, translate 180ms ease, scale 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+body:not(.admin) :is(.header__signup,.hero__action--primary,.home-button,.events-button,.club-actions__link--call,.shop-button:not(.shop-button--plain)) {
+  --depth-rest: drop-shadow(0 2px 0 #9c0c19) drop-shadow(0 3px 0 #570810) drop-shadow(0 5px 5px rgba(0,0,0,.55));
+  --depth-hover: drop-shadow(0 3px 0 #9c0c19) drop-shadow(0 4px 0 #570810) drop-shadow(0 7px 6px rgba(0,0,0,.6));
+  --depth-active: drop-shadow(0 1px 0 #780910) drop-shadow(0 2px 2px rgba(0,0,0,.4));
+}
+body:not(.admin) :is(.hero__action--outline,.stage-button--outline,.history-button--outline,.shop-button--plain) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 0 rgba(0,0,0,.35);
+}
+@media (hover: hover) {
+ body:not(.admin) :is(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],.btn,.header__signup,.hero__action,.home-button,.events-button,.club-actions__link,.stage-button,.history-button,.error-button,.site-call,.shop-button,.shop-quick-trigger,.header__cart):not(:where(:disabled,[aria-disabled="true"],.profile-gallery__item,.history-photo,[data-athlete-photo])):hover { filter: var(--depth-hover); }
+}
+body:not(.admin) :is(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],.btn,.header__signup,.hero__action,.home-button,.events-button,.club-actions__link,.stage-button,.history-button,.error-button,.site-call,.shop-button,.shop-quick-trigger,.header__cart):not(:where(:disabled,[aria-disabled="true"],.profile-gallery__item,.history-photo,[data-athlete-photo])):active { filter: var(--depth-active); }
+@media (prefers-reduced-motion: no-preference) {
+ body:not(.admin) :is(.header__signup,.hero__action,.home-button,.events-button,.club-actions__link,.stage-button,.history-button,.error-button,.site-call,.shop-button,.shop-quick-trigger):not(:disabled):not([aria-disabled="true"]):active { translate: 0 3px; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+ body:not(.admin) :is(button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],.btn,.header__signup,.hero__action,.home-button,.events-button,.club-actions__link,.stage-button,.history-button,.error-button,.site-call,.shop-button,.shop-quick-trigger,.header__cart) { transition: none; }
+}
+
+body:not(.admin):has(.shop-main) :is(button,.shop-button,.shop-quick-trigger,.header__cart,.header__signup):not(:disabled):not([aria-disabled="true"]):hover { filter: var(--depth-hover, none); }
+body:not(.admin):has(.shop-main) :is(button,.shop-button,.shop-quick-trigger,.header__cart,.header__signup):not(:disabled):not([aria-disabled="true"]):active { filter: var(--depth-active, none); }
+
+
+/* Unified public hero depth and accent. */
+body:not(.admin) :is(.hero__eyebrow,.club-about__hero .club-about__label,.history-hero .history-eyebrow,.stage-hero :is(.hero__eyebrow,.home-kicker,.stage-kicker),.profile-hero :is(.profile-hero__eyebrow,.profile-hero__kicker))::before { content: none; display: none; }
+body:not(.admin) :is(.club-about__hero,.club-training__hero,.club-team__intro,.events-hero,.club-athlete__hero,.stage-hero,.page-hero,.history-hero,.profile-hero) h1 {
+  text-shadow:0 1px 0 #d9d9d9,1px 2px 0 #b8b8b8,1px 3px 0 #969696,2px 4px 0 #707070,2px 5px 0 #494949,3px 6px 0 #282828,4px 8px 5px rgba(0,0,0,.8),6px 12px 18px rgba(0,0,0,.65);
+}
+body:not(.admin) .club-about__hero h1 span {
+  color:#c61121;
+  text-shadow:0 1px 0 #a30d1a,1px 2px 0 #8b0b16,1px 3px 0 #740912,2px 4px 0 #58070e,2px 5px 0 #400509,3px 6px 0 #280306,4px 8px 5px rgba(0,0,0,.8),6px 12px 18px rgba(0,0,0,.65);
+}
+@media(max-width:767px){
+ body:not(.admin) :is(.club-about__hero,.club-training__hero,.club-team__intro,.events-hero,.club-athlete__hero,.stage-hero,.page-hero,.history-hero,.profile-hero) h1 {text-shadow:0 1px 0 #ccc,1px 2px 0 #999,1px 3px 0 #555,2px 4px 0 #282828,3px 6px 8px rgba(0,0,0,.8);}
+ body:not(.admin) .club-about__hero h1 span {text-shadow:0 1px 0 #a30d1a,1px 2px 0 #800a15,1px 3px 0 #58070e,2px 4px 0 #280306,3px 6px 8px rgba(0,0,0,.8);}
+}
+
+/* Restore the original decorative stripe on the homepage only. */
+body:not(.admin) .hero[aria-labelledby="hero-title"] .hero__eyebrow::before { content: ""; display: block; }
+
+/* Homepage eyebrow: center stripe against the label. */
+body:not(.admin) .hero[aria-labelledby="hero-title"] .hero__eyebrow {
+  display: flex;
+  align-items: center;
+}
+body:not(.admin) .hero[aria-labelledby="hero-title"] .hero__eyebrow::before {
+  align-self: center;
+  position: static;
+  margin-block: 0;
+  transform: skewX(-16deg);
+  translate: 0 -0.5px;
+}
+
+/* Floating contact controls: compact vertical stack. */
+body:not(.admin) .club-actions {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+}
+body:not(.admin) .club-actions > .club-actions__link {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 6px !important;
+  background: #171717;
+  --depth-rest: none;
+  --depth-hover: none;
+  --depth-active: none;
+  --control-hover-shadow: 0 5px 12px rgba(0,0,0,.28);
+  box-shadow: 0 3px 9px rgba(0,0,0,.25);
+  text-shadow: none;
+}
+body:not(.admin) .club-actions > .club-actions__link--call {
+  background: #c61121;
+}
+body:not(.admin) .club-actions > .club-actions__link--call::before {
+  content: none;
+}
+body:not(.admin) .club-actions > .club-actions__link svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+@media (hover: hover) {
+  body:not(.admin) .club-actions > .club-actions__link:hover {
+    background: #292929;
+    box-shadow: 0 5px 12px rgba(0,0,0,.28);
+  }
+  body:not(.admin) .club-actions > .club-actions__link--call:hover { background: #df182a; }
+}
+body:not(.admin) .club-actions > .club-actions__link:active {
+  box-shadow: 0 1px 3px rgba(0,0,0,.22);
+  translate: 0 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.admin) .club-actions > .club-actions__link:is(:hover,:active) { translate: none; scale: 1; }
+}

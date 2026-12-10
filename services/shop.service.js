@@ -38,7 +38,7 @@ export async function saveSettings(db, body) {
 }
 
 export function shopProduct(row) {
- const {image,photos,...product} = row;
+ const {image,photos,variantHistory,...product} = row;
  const gallery=JSON.parse(photos||'[]');
  return {...product,image:image ? '/media/shop/'+image+'.webp' : '',photos:(gallery.length?gallery:(image?[image]:[])).map(id=>'/media/shop/'+id+'.webp'),variants:JSON.parse(row.variants)};
 }
@@ -64,7 +64,13 @@ export async function saveProduct(db, body, id, imageExists) {
   return {code:item.code,label:text(item.label,'Размер / цвет',100,true),price:item.price,available:item.available===true};
  });
  if (new Set(variants.map(item => item.code)).size !== variants.length) fail(422,'Коды вариантов должны различаться.');
- const data = {slug,image:image||null,photos:JSON.stringify(photos),variants:JSON.stringify(variants),published:body.published===true,
+ const history = new Map(Object.entries(JSON.parse(previous?.variantHistory||'{}')));
+ for (const variant of JSON.parse(previous?.variants||'[]')) history.set(variant.code,variant.label);
+ for (const variant of variants) {
+  if (history.has(variant.code) && history.get(variant.code)!==variant.label) fail(422,'Код уже связан с другим размером или цветом. Создайте вариант с новым кодом.');
+  history.set(variant.code,variant.label);
+ }
+ const data = {slug,image:image||null,photos:JSON.stringify(photos),variantHistory:JSON.stringify(Object.fromEntries(history)),variants:JSON.stringify(variants),published:body.published===true,
   title:text(body.title,'Название',160,true),category:text(body.category,'Категория',80,true),
   description:text(body.description,'Описание',6000)};
  try {

@@ -2,7 +2,7 @@ import {e} from './news-render.service.js';
 import {consentVersion,shopNotice} from './shop.service.js';
 
 const rub = value => new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2,minimumFractionDigits:0}).format(value/100);
-const frontTitles = {'/shop':'Магазин','/cart':'Корзина','/shop-policy':'Политика обработки персональных данных','/shop-consent':'Согласие на обработку персональных данных'};
+const frontTitles = {'/shop':'Каталог','/cart':'Корзина','/shop-policy':'Политика обработки персональных данных','/shop-consent':'Согласие на обработку персональных данных'};
 const links = '<a href="/shop-policy">Политика обработки персональных данных</a><a href="/shop-consent">Согласие на обработку данных</a>';
 const legal = settings => `<aside class="shop-terms"><p>${shopNotice}</p>${settings.operator?`<p>Оператор каталога: ${e(settings.operator)} · ИНН ${e(settings.inn)}<br>${e(settings.address)} · ${e(settings.contact)}</p>`:''}<div>${links}</div></aside>`;
 const image = (item,lazy=true) => item.image?`<img src="${e(item.image)}" alt="${e(item.title)}"${lazy?' loading="lazy"':''} decoding="async">`:'<span class="shop-image-placeholder">Фото пока нет</span>';
@@ -60,23 +60,23 @@ function listing(products,query) {
  const active=category||search||min!==null||max!==null||sort;
  return `<section class="shop-catalog" aria-labelledby="shop-catalog-title">
  <nav class="shop-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span>Магазин</span></nav>
- <div class="shop-catalog__head"><div><h1 id="shop-catalog-title">Экипировка</h1><p>Товаров: ${count}</p></div>
- ${products.length?`<form id="${form}" class="shop-search" action="/shop" method="get"><label for="shop-search">Поиск по каталогу</label>
- <div><input id="shop-search" name="q" type="search" maxlength="100" value="${e(search)}" placeholder="Название товара"><button class="shop-button" type="submit">Найти</button></div></form>`:''}</div>
- ${products.length?`<div class="shop-catalog__layout">
- <div class="shop-filter"><details open><summary>Фильтры</summary>
+ <div class="shop-catalog__head"><div><h1 id="shop-catalog-title">Экипировка</h1><p data-shop-result-count aria-live="polite">Товаров: ${count}</p></div>
+ <form id="${form}" class="shop-search" action="/shop" method="get"><label for="shop-search">Поиск по каталогу</label>
+ <div><input id="shop-search" name="q" type="search" maxlength="100" value="${e(search)}" placeholder="Название товара"><button class="shop-button" type="submit">Найти</button></div></form></div>
+ <div class="shop-catalog__layout">
+ <div class="shop-filter"><details open><summary>Фильтры</summary><div class="shop-filter__body">
   <fieldset><legend>Категория</legend>${['',...categories].map(value=>`<label><input type="radio" name="category" value="${e(value)}" form="${form}" ${value===category?'checked':''}><span>${e(value||'Все товары')}</span></label>`).join('')}</fieldset>
   <fieldset><legend>Цена, ₽</legend><div class="shop-filter__price">
    <label>От<input name="min" type="number" min="0" step=".01" max="9999999.99" value="${min===null?'':min/100}" form="${form}"></label>
    <label>До<input name="max" type="number" min="0" step=".01" max="9999999.99" value="${max===null?'':max/100}" form="${form}"></label></div></fieldset>
   <button class="shop-button shop-button--plain" type="submit" form="${form}">Применить</button>
-  ${active?'<a class="shop-filter__reset" href="/shop">Сбросить фильтры</a>':''}
- </details></div>
+  <a class="shop-filter__reset" href="/shop" ${active?'':'hidden'}>Сбросить фильтры</a>
+ </div></details></div>
  <div class="shop-catalog__results"><div class="shop-sort"><span class="shop-category-chip">${e(category||'Все товары')}</span>
  <label>Сортировка <select name="sort" form="${form}">${sortOptions.map(([key,label])=>`<option value="${key}" ${key===sort?'selected':''}>${label}</option>`).join('')}</select></label></div>
- ${matches.length?`<div class="shop-grid">${matches.map(productCard).join('')}</div>`:'<p class="shop-empty">По выбранным условиям ничего не найдено.</p>'}</div>
+ <div data-shop-filter-status role="status" hidden></div><div data-shop-results aria-busy="false">${matches.length?`<div class="shop-grid">${matches.map(productCard).join('')}</div>`:`<p class="shop-empty">${products.length?'По выбранным условиям ничего не найдено.':'Товары пока не опубликованы.'}</p>`}</div></div>
 
- </div>`:'<p class="shop-empty">Товары пока не опубликованы.</p>'}</section>`;
+ </div></section>`;
 }
 function detail(product) {
  const available = product.variants.filter(v=>v.available);

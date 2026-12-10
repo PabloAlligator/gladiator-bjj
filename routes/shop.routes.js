@@ -60,12 +60,20 @@ export function shopAdminRouter({db,config,requireAuth,validateOrigin}) {
  r.use(requireAuth,owner);
  const audit = (tx,req,scope,entityId,action) => tx.auditLog.create({data:{actorId:req.user.id,scope,entityId,action}});
 
+ const refs = row => new Set([row?.image,...JSON.parse(row?.photos||'[]')].filter(Boolean));
+ const removedPhotos = async(tx,req,before,after) => {
+  const remaining=refs(after);
+  for(const id of refs(before))if(!remaining.has(id))await audit(tx,req,'shop-images',id,'delete-photo');
+ };
+
  r.get('/products',asyncHandler(async(_req,res)=>{
   res.json({products:await db.shopProduct.findMany({orderBy:{updatedAt:'desc'}})});
  }));
  const product = async(req,res) => {
   const entity = await db.$transaction(async tx => {
+   const before=req.params.id?await tx.shopProduct.findUnique({where:{id:req.params.id}}):null;
    const row = await saveProduct(tx,req.body,req.params.id,async id=>access(file(config,id)).then(()=>true,()=>false));
+   await removedPhotos(tx,req,before,row);
    await audit(tx,req,'shop-products',row.id,req.params.id?'update':'create');
    return row;
   });
@@ -77,8 +85,10 @@ export function shopAdminRouter({db,config,requireAuth,validateOrigin}) {
   const version = req.body.version;
   if (!Number.isSafeInteger(version) || version < 1) throw new HttpError(422,'Обновите список товаров.');
   await db.$transaction(async tx=>{
+   const before=await tx.shopProduct.findUnique({where:{id:req.params.id}});
    const result=await tx.shopProduct.deleteMany({where:{id:req.params.id,version}});
    if (!result.count) throw new HttpError(409,'Товар уже изменён или удалён. Обновите список.');
+   await removedPhotos(tx,req,before,null);
    await audit(tx,req,'shop-products',req.params.id,'delete');
   });
   res.json({success:true});

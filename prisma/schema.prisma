@@ -19,6 +19,7 @@ model Admin {
   gymId        String?
   gym          Gym? @relation(fields: [gymId], references: [id], onDelete: Restrict)
   sessions     AdminSession[]
+  pushSubscriptions PushSubscription[]
   @@map("User")
 }
 
@@ -356,4 +357,30 @@ model ShopSettings {
   consent   String
   enabled   Boolean @default(false)
   version   Int     @default(1)
+}
+
+
+model PushSubscription {
+  id          String   @id @default(cuid())
+  adminId     String
+  admin       Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  endpoint    String   @unique
+  p256dh      String
+  auth        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deliveries  PushDelivery[]
+  @@index([adminId])
+}
+
+model PushDelivery {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  subscription   PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  orderNumber    String
+  attempts       Int      @default(0)
+  nextAttemptAt  DateTime @default(now())
+  createdAt      DateTime @default(now())
+  @@unique([subscriptionId, orderNumber])
+  @@index([nextAttemptAt])
 }

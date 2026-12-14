@@ -9,6 +9,7 @@ import {HttpError} from '../lib/validation.js';
 import requireCsrf from '../middleware/require-csrf.js';
 import {catalog,createShopRequest,getShopSettings,requestStatuses,saveProduct,saveSettings,shopProduct} from '../services/shop.service.js';
 import {renderShop} from '../services/shop-render.service.js';
+import {enqueueOrderPush} from '../services/push.service.js';
 
 const noStore = (_req,res,next) => {res.set('Cache-Control','no-store');next();};
 const owner = (req,_res,next) => {
@@ -27,7 +28,7 @@ export function shopPublicRouter({db,config,validateOrigin}) {
  const r = Router();
  r.get('/api/shop/products',noStore,asyncHandler(async(_req,res)=>res.json({products:await catalog(db)})));
  r.post('/api/shop/requests',noStore,validateOrigin,json,limit(15,'Слишком много заявок. Попробуйте позже.'),asyncHandler(async(req,res)=>{
-  res.status(201).json({success:true,...await createShopRequest(db,req.body)});
+  res.status(201).json({success:true,...await createShopRequest(db,req.body,enqueueOrderPush)});
  }));
  r.get('/media/shop/:name',noStore,asyncHandler(async(req,res)=>{
   const name = req.params.name;

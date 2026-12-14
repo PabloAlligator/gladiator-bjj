@@ -7,7 +7,7 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#fbfaf8",
-  "theme_color": "#111d37",
+  "theme_color": "#140b0b",
   "icons": [
     {
       "src": "/pwa/assets/public-192.png",

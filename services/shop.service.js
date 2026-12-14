@@ -84,7 +84,7 @@ export async function saveProduct(db, body, id, imageExists) {
  }
 }
 
-export async function createShopRequest(db, body) {
+export async function createShopRequest(db, body, enqueue = async()=>{}) {
  const key = text(body.key,'Номер попытки',64,true);
  if (!/^[a-f0-9-]{36}$/.test(key)) fail(422,'Откройте корзину заново.');
  const name = text(body.name,'Имя',100,true);
@@ -122,8 +122,10 @@ export async function createShopRequest(db, body) {
    });
    const total = items.reduce((sum,line)=>sum+line.price*line.quantity,0);
    if (total > 2147483647) fail(422,'Слишком большая сумма заявки.');
-   return tx.shopRequest.create({data:{key,fingerprint,name,phone,total,number:randomBytes(8).toString('hex').toUpperCase(),
+   const order = await tx.shopRequest.create({data:{key,fingerprint,name,phone,total,number:randomBytes(8).toString('hex').toUpperCase(),
     items:JSON.stringify(items),consent:JSON.stringify({version:body.consentVersion,operator:settings.operator,text:settings.consent})},select:{number:true}});
+   await enqueue(tx,order.number);
+   return order;
   });
  } catch (error) {
   if (['P2002','P1008','P2034'].includes(error.code)) {

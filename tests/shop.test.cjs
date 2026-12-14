@@ -4,7 +4,7 @@ const {mkdtempSync, rmSync} = require('node:fs');
 const {tmpdir} = require('node:os');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
-const {randomUUID} = require('node:crypto');
+const {randomUUID,randomBytes,createECDH} = require('node:crypto');
 const {PrismaClient} = require('@prisma/client');
 const sharp = require('sharp');
 const {JSDOM} = require('jsdom');
@@ -53,6 +53,34 @@ test('Магазин: публичная витрина, согласие, за�
  await editor.login('editor');
  await trainer.login('trainer');
  let product, photo, settings, consentVersion, request;
+ const oldEnv=Object.fromEntries(['VAPID_SUBJECT','VAPID_PUBLIC_KEY','VAPID_PRIVATE_KEY'].map(k=>[k,process.env[k]]));
+ t.after(()=>{for(const [k,v] of Object.entries(oldEnv)){if(v===undefined)delete process.env[k];else process.env[k]=v;}});
+ const key=createECDH('prime256v1');key.generateKeys();
+ process.env.VAPID_SUBJECT='mailto:push-test@example.test';
+ process.env.VAPID_PUBLIC_KEY=key.getPublicKey().toString('base64url');
+ process.env.VAPID_PRIVATE_KEY=Buffer.from(key.getPrivateKey().toString('hex').padStart(64,'0'),'hex').toString('base64url');
+ const sub=id=>{const pair=createECDH('prime256v1');pair.generateKeys();return {endpoint:'https://fcm.googleapis.com/fcm/send/'+id,keys:{p256dh:pair.getPublicKey().toString('base64url'),auth:randomBytes(16).toString('base64url')}};};
+ const devices=[sub('owner-1'),sub('owner-2')];
+ const push='/api/admin/push';
+ await t.test('PWA / Push: роли, CSRF, origin, безопасные endpoint, две подписки владельца',async()=>{
+  assert.equal((await guest.request(push+'/status')).status,401);
+  assert.equal((await editor.request(push+'/status')).status,403);
+  assert.equal((await trainer.request(push+'/status')).status,403);
+  assert.equal((await guest.request('/admin/notifications')).status,303);
+  assert.equal((await editor.request('/admin/notifications')).status,403);
+  const page=await owner.request('/admin/notifications');assert.equal(page.status,200);assert.equal(page.headers.get('cache-control'),'no-store');assert.match(await page.text(),/data-fed-pwa="admin"/);
+  const login=await guest.request('/admin/shop?tab=requests');assert.equal(login.status,303);assert.equal(login.headers.get('location'),'/admin/login?next=shop-requests');
+  const status=await owner.request(push+'/status');assert.equal(status.status,200);assert.equal(status.headers.get('cache-control'),'no-store');assert.deepEqual(await status.json(),{configured:true,publicKey:process.env.VAPID_PUBLIC_KEY,subscriptions:0});
+  assert.equal((await owner.json(push+'/subscribe','POST',devices[0],{'x-csrf-token':'bad'})).status,403);
+  assert.equal((await owner.json(push+'/subscribe','POST',devices[0],{origin:'https://other.test'})).status,403);
+  assert.equal((await owner.json(push+'/subscribe','POST',{...devices[0],endpoint:'https://127.0.0.1/private'})).status,422);
+  for(const device of devices)assert.equal((await owner.json(push+'/subscribe','POST',device)).status,201);
+  assert.equal((await owner.json(push+'/subscribe','POST',devices[0])).status,201);
+  assert.equal((await db.pushSubscription.count()),2);
+  assert.deepEqual(await (await owner.json(push+'/check','POST',{endpoint:devices[0].endpoint})).json(),{subscribed:true});
+  const demoted=await db.admin.findUnique({where:{login:'trainer'}}),stale=sub('trainer-old');
+  await db.pushSubscription.create({data:{adminId:demoted.id,endpoint:stale.endpoint,p256dh:stale.keys.p256dh,auth:stale.keys.auth}});
+ });
 
  await t.test('Новая база: каталог пуст, заявки закрыты, управление только у владельца',async()=>{
   assert.match(await (await guest.request('/shop')).text(),/Товары пока не опубликованы/);
@@ -162,6 +190,10 @@ test('Магазин: публичная витрина, согласие, за�
   assert.equal(response.headers.get('cache-control'),'no-store');
   const {number}=await response.json();
   assert.equal((await (await guest.json('/api/shop/requests','POST',checkout)).json()).number,number);
+  const jobs=await db.pushDelivery.findMany({include:{subscription:true}});
+  assert.equal(jobs.length,2);assert.ok(jobs.every(job=>job.orderNumber===number));assert.deepEqual(jobs.map(job=>job.subscription.endpoint).sort(),devices.map(device=>device.endpoint).sort());
+  for(const device of devices)assert.equal((await owner.json(push+'/subscribe','DELETE',{endpoint:device.endpoint})).status,200);
+  assert.equal(await db.pushDelivery.count(),0);
   const privateList=await owner.request(admin+'/requests');
   assert.equal(privateList.headers.get('cache-control'),'no-store');
   const {requests}=await privateList.json();

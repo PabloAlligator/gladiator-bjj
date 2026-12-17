@@ -21,6 +21,8 @@ export function pwaHtml(config){return (req,res,next)=>{
    const admin=/^\/admin(?:\/|$)/.test(requestPath);
    const mode=admin?(requestPath==='/admin/login'?'login':res.statusCode===200&&!/preview/.test(requestPath)?'admin':'private'):'public';
    const manifest=admin?'/admin/manifest.webmanifest':'/manifest.webmanifest';
+   // Public pages can be indexed only after the owner enables SEO for this domain.
+   if(config.seoIndexable&&!admin&&res.statusCode===200&&requestPath!=='/cart')body=body.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi,tag=>/noindex/i.test(tag)?'':tag);
    body=body.replace(/<link\b[^>]*rel=["']apple-touch-icon["'][^>]*>/gi,'').replace(/<meta\b[^>]*name=["']theme-color["'][^>]*>/gi,'');
    if(admin&&mode==='private'&&!body.includes('/site/scripts/admin/session-guard.js'))body=body.replace(/<\/head>/i,'<script defer src="/site/scripts/admin/session-guard.js"></script></head>');
    body=body.replace(/<\/head>/i,`<meta name="theme-color" content="#140b0b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${admin?'BJJ · Управление':'GLADIATOR BJJ'}"><link rel="apple-touch-icon" href="/pwa/assets/${admin?'admin':'public'}-180.png"><link rel="manifest" href="${manifest}"><link rel="stylesheet" href="/site/css/pwa.min.css"><script defer data-fed-pwa="${mode}" src="/site/scripts/pwa.js"></script></head>`);
@@ -36,3 +38,4 @@ export function pwaHtml(config){return (req,res,next)=>{
  };
  next();
 };}
+

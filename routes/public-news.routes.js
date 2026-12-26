@@ -45,6 +45,7 @@ export default function createPublicNewsRouter({db, config}) {
     if (!row) return eventNotFound(config, res);
     if (!req.params.slug) return res.redirect(301, eventPath('news', row));
     const news = publicNews(row);
+    res.locals.seoImage = news.cover;
     res.type('html').send(await renderEventDetail(config, 'news', news, {
       meta: newsMeta(news), lead: news.lead, body: newsArticle(news)
     }));

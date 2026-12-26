@@ -2,7 +2,7 @@ import {e} from './news-render.service.js';
 import {consentVersion,shopNotice} from './shop.service.js';
 
 const rub = value => new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2,minimumFractionDigits:0}).format(value/100);
-const frontTitles = {'/shop':'Каталог','/cart':'Корзина','/shop-policy':'Политика обработки персональных данных','/shop-consent':'Согласие на обработку персональных данных'};
+const frontTitles = {'/shop':'Экипировка для джиу-джитсу в Абакане','/cart':'Корзина','/shop-policy':'Политика обработки персональных данных','/shop-consent':'Согласие на обработку персональных данных'};
 const links = '<a href="/shop-policy">Политика обработки персональных данных</a><a href="/shop-consent">Согласие на обработку данных</a>';
 const legal = settings => `<aside class="shop-terms"><p>${shopNotice}</p>${settings.operator?`<p>Оператор каталога: ${e(settings.operator)} · ИНН ${e(settings.inn)}<br>${e(settings.address)} · ${e(settings.contact)}</p>`:''}<div>${links}</div></aside>`;
 const image = (item,lazy=true) => item.image?`<img src="${e(item.image)}" alt="${e(item.title)}"${lazy?' loading="lazy"':''} decoding="async">`:'<span class="shop-image-placeholder">Фото пока нет</span>';
@@ -107,7 +107,7 @@ export function renderShop(template,{path,query,settings,products,product}) {
  else if (path==='/cart') values.CART_FORM=cartForm(settings);
  else values.CONTENT=`<a class="shop-back" href="/shop">К каталогу</a><div class="shop-heading"><h1>${e(title)}</h1></div>
   <div class="shop-legal-text shop-preline">${e((path==='/shop-policy'?settings.policy:settings.consent)||'Документ пока не опубликован. Приём заявок закрыт.')}</div>`;
- const description = product ? (product.description || product.title).replace(/\s+/g,' ').trim().slice(0,160) : path==='/shop' ? 'Каталог экипировки для бразильского джиу-джитсу спортивного клуба «Гладиатор».' : title+' — GLADIATOR BJJ.';
+ const description = product ? (product.description || product.title).replace(/\s+/g,' ').trim().slice(0,160) : path==='/shop' ? 'Каталог экипировки для бразильского джиу-джитсу спортивного клуба «Гладиатор» в Абакане. Выберите товары и оформите заявку.' : title+' — GLADIATOR BJJ.';
  const replacements={TITLE:e(title),DESCRIPTION:e(description),LEGAL:legal(settings),...values};
  return template.replace(/\{\{([A-Z_]+)\}\}/g,(match,key)=>Object.hasOwn(replacements,key)?replacements[key]:match);
 }

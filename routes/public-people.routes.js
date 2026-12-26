@@ -74,6 +74,7 @@ export function createTeamRouter({db, config}) {
     const profile = publicPerson(person);
     const role = teamRole(profile);
     if (!role) return res.status(404).sendFile(path.join(config.ROOT, 'public/404.html'));
+    res.locals.seoImage=role==='coach'?(profile.coachPortrait||profile.portrait):profile.portrait;
     res.type('html').send(await renderAthleteProfile(config, profile, {coach: role === 'coach'}));
   }));
 

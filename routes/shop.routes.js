@@ -51,7 +51,9 @@ export function shopPublicRouter({db,config,validateOrigin}) {
    readFile(path.join(config.ROOT,'components/footer.html'),'utf8')
   ]);
   const template = layout.replace('{{HEADER}}',()=>header).replace('{{FOOTER}}',()=>footer);
-  res.type('html').send(renderShop(template,{path:req.path,query:req.query,settings,products,product:product&&shopProduct(product)}));
+  const item=product&&shopProduct(product);
+  res.locals.seoImage=item?.image;
+  res.type('html').send(renderShop(template,{path:req.path,query:req.query,settings,products,product:item}));
  }));
  return r;
 }

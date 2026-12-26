@@ -70,6 +70,6 @@ export async function renderEventDetail(config, section, entry, {meta = '', lead
   </article>`;
   return replaceEventSlot(html, 'events-content', content)
     .replace(/<title>[^<]*<\/title>/, () => `<title>${e(entry.title)} | GLADIATOR BJJ</title>`)
-    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${e(entry.lead || entry.description)}">`)
+    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${e(entry.lead || entry.description || entry.title)}">`)
     .replace(/<main class="events-page"/, '<main class="events-page" data-section="/' + section + '"');
 }

@@ -57,7 +57,9 @@ export default function createPublicCompetitionsRouter({db, config}) {
     const row = await db.competition.findFirst({where: {...where, status: 'published', publishedPayload: {not: null}}});
     if (!row) return eventNotFound(config, res);
     if (!req.params.slug) return res.redirect(301, eventPath('competitions', row));
-    res.type('html').send(await renderCompetition(config, publicCompetition(row), await publishedPeople(db)));
+    const competition=publicCompetition(row);
+    res.locals.seoImage=competition.image;
+    res.type('html').send(await renderCompetition(config, competition, await publishedPeople(db)));
   });
   router.get('/competitions/:slug', detail);
   router.get('/competition', detail);
